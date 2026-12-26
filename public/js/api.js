@@ -11,6 +11,7 @@ export const api = {
   att: (date, cls) => j(`/api/attendance?date=${date}&class=${encodeURIComponent(cls)}`),
   saveAtt: (date, cls, records) => post('/api/attendance', { date, class: cls, records }),
   stats: (from, to) => j(`/api/stats?from=${from}&to=${to}`),
+  register: (cls, from, to) => j(`/api/register?class=${encodeURIComponent(cls)}&from=${from}&to=${to}`),
   saveStudent: s => post('/api/students', s),
   delStudent: id => j('/api/students?id=' + encodeURIComponent(id), { method: 'DELETE' }),
   importStudents: (cls, list) => post('/api/students/import', { class: cls, list }),

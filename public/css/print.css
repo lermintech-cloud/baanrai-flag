@@ -10,8 +10,9 @@
 .doc .sign{margin-top:26px;border:0}.doc .sign td{border:0;text-align:center;padding-top:16px}
 @media print{
  .side,.noprint,.toast,.credit{display:none!important}
+ .paper{display:block!important;overflow:visible!important}
  body{background:#fff}.main{margin:0;padding:0;max-width:none}
- .doc{box-shadow:none;border-radius:0;padding:0;max-width:none;margin:0}
+ .doc{box-shadow:none;border-radius:0;padding:0 1px;width:auto;max-width:none;margin:0;zoom:1!important}
  .doc tr{break-inside:avoid}
  @page{size:A4;margin:1.5cm 1.5cm 1.5cm 2cm}
 }
