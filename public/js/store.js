@@ -11,7 +11,7 @@ export const tot = o => o['มา'] + o['สาย'] + o['ขาด'] + o['ล�
 export const pct = o => tot(o) ? Math.round((o['มา'] + o['สาย']) * 1000 / tot(o)) / 10 : 0; // นับคนมาสายเป็นมาเรียน
 
 export const store = reactive({
-  students: [], msg: '', busy: false,
+  students: [], msg: '', busy: false, boot: 'loading', // boot: loading | ok | error
   cfg: { school: 'โรงเรียนบ้านไร่', area: 'สำนักงานเขตพื้นที่การศึกษาประถมศึกษาเชียงใหม่ เขต 5', year: '', term: '1', head: '', tg_chat: '', tg_token_set: false }
 });
 export const classes = computed(() => [...new Set(store.students.map(s => s.class))].sort());
@@ -22,7 +22,9 @@ export const guard = async f => {
   try { return await f(); } catch (e) { toast('ผิดพลาด: ' + e.message); } finally { store.busy = false; }
 };
 export const reload = () => guard(async () => {
-  const b = await api.boot();
+  let b;
+  try { b = await api.boot(); } catch (e) { if (store.boot !== 'ok') store.boot = 'error'; throw e; }
+  store.boot = 'ok';
   store.students = b.students;
   Object.assign(store.cfg, b.settings);
 });

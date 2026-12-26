@@ -25,6 +25,7 @@ export async function onRequest({ request, env, params }) {
       case 'GET attendance': return json(await getAtt(db, q.get('date'), q.get('class')));
       case 'POST attendance': return json(await saveAtt(db, body));
       case 'GET stats': return json(await stats(db, q.get('from'), q.get('to')));
+      case 'GET register': return json(await register(db, q.get('class'), q.get('from'), q.get('to')));
       case 'POST students': return json(await saveStu(db, body));
       case 'DELETE students':
         await db.prepare('DELETE FROM students WHERE id=?').bind(str(q.get('id'), 64)).run();
@@ -72,6 +73,13 @@ async function stats(db, from, to) {
   d.results.forEach(r => { const k = r.date + '|' + r.class; (days[k] = days[k] || { date: r.date, class: r.class, ...zero() })[r.status] = r.n; });
   p.results.forEach(r => { (per[r.student_id] = per[r.student_id] || zero())[r.status] = r.n; });
   return { days: Object.values(days), per };
+}
+
+// ผลเช็คชื่อรายคนรายวันของนักเรียนที่อยู่ห้องนี้ตอนนี้ (หน้ารายงานใช้ทำตารางรายวันและรายงานรายบุคคล)
+async function register(db, cls, from, to) {
+  if (!cls || !isDate(from) || !isDate(to) || to < from || (new Date(to) - new Date(from)) > 3.5e10) throw bad('ห้องหรือช่วงวันที่ไม่ถูกต้อง');
+  const r = await db.prepare('SELECT a.date,a.student_id AS sid,a.status,a.note FROM attendance a JOIN students s ON s.student_id=a.student_id WHERE s.class=? AND a.date BETWEEN ? AND ? ORDER BY a.date').bind(cls, from, to).all();
+  return { records: r.results };
 }
 
 const STU_SQL = 'INSERT INTO students(id,class,number,student_id,name,gender) VALUES(?,?,?,?,?,?)';
